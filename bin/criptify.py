@@ -1,5 +1,6 @@
 from __future__ import annotations
 import random
+import os
 from pathlib import Path
 from typing import Iterable, List
 import tkinter as tk
@@ -42,7 +43,6 @@ def make_button(parent: tk.Widget, text: str, cmd):
         relief="flat", padx=18, pady=8, bd=0, highlightthickness=0,
         font=("Helvetica", 12, "bold"),
     )
-    # simple hover effect
     btn.bind("<Enter>", lambda _e: btn.configure(bg=BTN_HOVER))
     btn.bind("<Leave>", lambda _e: btn.configure(bg=BTN))
     return btn
@@ -55,7 +55,6 @@ class MatrixRain:
         self.canvas = canvas
         self.font = ("Courier", 16, "bold")
         self.reset_geometry()
-        # Katakana unicode block gives a nice cyberpunk vibe
         self.chars = [chr(i) for i in range(0x30A0, 0x30FF)]
         self.loop()
 
@@ -64,7 +63,6 @@ class MatrixRain:
         self.height = self.canvas.winfo_height() or 580
         self.cell = 16
         self.columns = self.width // self.cell + 1
-        # random starting positions so columns begin at different heights
         self.drops = [random.randint(0, self.height // self.cell)
                       for _ in range(self.columns)]
 
@@ -91,10 +89,44 @@ def generate_key() -> bytes:
     return Fernet.generate_key()
 
 
+def shred_file(p: Path, passes: int = 1) -> None:
+    try:
+        size = p.stat().st_size
+    except FileNotFoundError:
+        return
+
+    try:
+        with p.open("r+b", buffering=0) as f:
+            for _ in range(passes):
+                f.seek(0)
+                remaining = size
+                chunk_size = 1024 * 1024
+                while remaining > 0:
+                    n = min(chunk_size, remaining)
+                    f.write(os.urandom(n))
+                    remaining -= n
+                f.flush()
+                os.fsync(f.fileno())
+    except FileNotFoundError:
+        return
+    except Exception:
+        try:
+            p.unlink(missing_ok=True)
+        except Exception:
+            pass
+        else:
+            return
+
+    try:
+        p.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
 def encrypt_file(key: bytes, p: Path) -> Path:
     out = p.with_suffix(p.suffix + ".enc")
     out.write_bytes(Fernet(key).encrypt(p.read_bytes()))
-    p.unlink(missing_ok=True)
+    shred_file(p)
     return out
 
 
@@ -105,7 +137,7 @@ def decrypt_file(key: bytes, p: Path) -> Path | None:
         return None
     out = p.with_suffix("")
     out.write_bytes(data)
-    p.unlink(missing_ok=True)
+    shred_file(p)
     return out
 
 # ─── KEY DIALOG ────────────────────────────────────────────────────────────────
@@ -140,15 +172,17 @@ class KeyDialog(tk.Toplevel):
         row = tk.Frame(self, bg=SURFACE)
         row.pack(fill="x", padx=14, pady=16)
 
-        # ▸ Show “Generate” **only** when encrypting
         if mode == "encrypt":
-            make_button(row, "Generate", self._gen).pack(
-                side="left", padx=(0, 8))
+            make_button(row, "Generate", self._gen).pack(side="left", padx=(0, 8))
 
         action_label = "Encrypt" if mode == "encrypt" else "Decrypt"
         make_button(row, action_label, self._run).pack(side="right")
 
         self._center()
+
+        self.grab_set()
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+
 
     # ---------------- internal helpers --------------------
 
@@ -188,7 +222,7 @@ class App(tk.Tk):
 
     def _center_on_screen(self, w: int, h: int) -> None:
         """Place the window in the exact centre of the primary monitor."""
-        self.update_idletasks()            # make sure winfo data is up-to-date
+        self.update_idletasks()
         scr_w = self.winfo_screenwidth()
         scr_h = self.winfo_screenheight()
         x = (scr_w - w) // 2
@@ -222,9 +256,20 @@ class App(tk.Tk):
                  for p in filedialog.askopenfilenames(title="Choose file(s)")]
         if not paths:
             return
-        mode = "decrypt" if any(
-            p.suffix == ".enc" for p in paths) else "encrypt"
+
+        all_enc = all(p.suffix == ".enc" for p in paths)
+        all_plain = all(p.suffix != ".enc" for p in paths)
+
+        if not (all_enc or all_plain):
+            messagebox.showerror(
+                "Mixed selection",
+                "Please select only encrypted (.enc) files or only normal files."
+            )
+            return
+
+        mode = "decrypt" if all_enc else "encrypt"
         KeyDialog(self, mode, paths)
+
 
     def encrypt_files(self, files: Iterable[Path], key: bytes):
         msgs = [f"🔒 {p.name} → {encrypt_file(key, p).name}" for p in files]
