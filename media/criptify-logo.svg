@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Criptify</title>
+  <path d="M8 0h48v4h4v4h4v48h-4v4h-4v4H8v-4H4v-4H0V8h4V4h4z" fill="#76FFA2"/>
+  <g fill="#0E2118" fill-rule="evenodd">
+    <path d="M17 10h18v4h4v4h4v4h4v32H17z M21 14v36h22V25H32V14z"/>
+    <path d="M27 34h2v-3h8v3h2v5h2v8H25v-8h2z M30 39h6v-5h-6z M32 41v3h2v-3z"/>
+  </g>
+</svg>

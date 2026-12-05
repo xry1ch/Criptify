@@ -1,2 +1,2 @@
-cryptography>=42.0
-ttkbootstrap>=1.10
+cryptography>=44.0,<51
+PyNaCl>=1.5.0,<2

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="192" viewBox="0 0 864 192" role="img" aria-labelledby="title description">
+  <title id="title">The Criptify file workflow</title>
+  <desc id="description">Choose Encrypt or Decrypt and select your files. Provide a key or password. Criptify verifies each output and keeps the originals by default.</desc>
+  <path d="M0.5 0.5H847.5l16 16v175H0.5z" fill="#091712" stroke="#355244"/>
+  <path d="M16 16h824l8 8v49H16z" fill="#10231B"/>
+  <path d="M66 44h236m42 0h236m42 0h210M292 86v83m278-83v83" fill="none" stroke="#355244"/>
+  <path d="m280 39 5 5-5 5m278-10 5 5-5 5" fill="none" stroke="#76FFA2" stroke-width="2"/>
+  <g fill="#76FFA2">
+    <path d="M28 28h36l4 4v28H28z"/>
+    <path d="M306 28h36l4 4v28h-40z"/>
+    <path d="M584 28h36l4 4v28h-40z"/>
+  </g>
+  <g fill="#0E2118" font-family="Consolas, monospace" font-size="17" font-weight="700" text-anchor="middle">
+    <text x="48" y="50">01</text>
+    <text x="326" y="50">02</text>
+    <text x="604" y="50">03</text>
+  </g>
+  <g fill="#ECF7EC" font-family="Consolas, monospace" font-size="23" font-weight="700">
+    <text x="28" y="108">Choose files</text>
+    <text x="306" y="108">Key or password</text>
+    <text x="584" y="108">Verified output</text>
+  </g>
+  <g fill="#A2C0AA" font-size="17" font-family="Segoe UI, Arial, sans-serif">
+    <text x="28" y="141">Choose Encrypt or Decrypt,</text>
+    <text x="28" y="164">then pick your files.</text>
+    <text x="306" y="141">Paste or load a key,</text>
+    <text x="306" y="164">or enter your password.</text>
+    <text x="584" y="141">Criptify keeps the originals</text>
+    <text x="584" y="164">by default.</text>
+  </g>
+</svg>
